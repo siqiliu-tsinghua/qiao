@@ -1,0 +1,51 @@
+[project]
+name = "qiao"
+version = "0.0.0"
+description = "Bridge a local stdio MCP server to a public HTTPS + OAuth endpoint"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    # The v4 line, not v3. v4 targets the sessionless 2026-07-28 protocol while
+    # still serving handshake-era clients from one deployment — which is exactly
+    # what a bridge has to do. v3 is in maintenance for spec purposes: 3.4.6
+    # shipped after the 2026-07-28 spec and contained no spec work at all.
+    #
+    # It is a beta, deliberately: qiao has no code to migrate yet, and that
+    # cost only grows. Revisit if the API churns badly.
+    "fastmcp>=4.0.0b2",
+]
+
+[project.scripts]
+qiao = "qiao.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qiao"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.uv]
+# Prefer the interpreter the deploy host already has. uv defaults to its own
+# managed builds, which it installs under the invoking user's home — and a
+# service running as another user cannot execute those, so the unit dies with
+# 203/EXEC no matter how the tree is chowned. Measured on Debian 13, where the
+# system Python is 3.13 and uv otherwise fetched a private 3.12.
+python-preference = "system"
+# Only fastmcp may resolve to a prerelease. A blanket "allow" also lets every
+# transitive dependency pick up dev builds — it once pulled httpx 1.0.dev3 onto
+# a deploy host while this machine held 0.28.1 from the lockfile.
+prerelease = "if-necessary"

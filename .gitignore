@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+
+# Tokens captured while probing a live endpoint belong in a scratch directory,
+# never in the tree.
+*token*.txt
+dist/
+build/
+*.egg-info/
+
+# uv.lock is committed on purpose: qiao is an application, and deploy hosts must
+# resolve the same versions this one did.
